@@ -3,6 +3,16 @@
 # --- Instruments ---
 INSTRUMENTS = ["Gold", "US30", "US100"]
 
+# Validated by walk-forward: only Gold has a real edge after costs.
+TRADEABLE = ["Gold"]
+
+# Per-instrument TP multiple (from backtest sweep, walk-forward confirmed for Gold).
+TP_MULTIPLES = {
+    "Gold":  3.0,
+    "US30":  2.0,
+    "US100": 2.0,
+}
+
 # Broker-dependent symbol candidates.
 SYMBOL_CANDIDATES = {
     "Gold":  ["XAUUSD", "XAUUSDm", "XAUUSD.a", "XAUUSD.s", "GOLD", "GOLDm", "XAU/USD"],
@@ -10,13 +20,11 @@ SYMBOL_CANDIDATES = {
     "US100": ["USTEC", "US100", "US100m", "NAS100", "NDX100", "US100.cash", "NQ100", "NAS100m"],
 }
 
-# --- Timeframes ---
-SIGNAL_TIMEFRAME  = "M5"     # where entry/exit signals are computed
-BIAS_TIMEFRAME    = "D1"     # higher-timeframe bias (EMA200 needs 200+ bars)
-BARS_HISTORY      = 500      # bars to fetch on SIGNAL_TIMEFRAME
-BARS_DAILY        = 300      # bars to fetch on BIAS_TIMEFRAME
+SIGNAL_TIMEFRAME  = "M5"
+BIAS_TIMEFRAME    = "D1"
+BARS_HISTORY      = 500
+BARS_DAILY        = 300
 
-# --- Macro tickers (Yahoo Finance) ---
 MACRO_TICKERS = {
     "DXY":   "DX-Y.NYB",
     "VIX":   "^VIX",

@@ -1,4 +1,4 @@
-﻿"""Step 6: full pipeline + DeepSeek briefing."""
+﻿"""Step 6: full pipeline + DeepSeek briefing + journal logging."""
 
 from briefing import deepseek_briefing
 from config import (
@@ -6,10 +6,15 @@ from config import (
     SIGNAL_TIMEFRAME, BIAS_TIMEFRAME,
 )
 from fundamentals import get_macro, macro_score
+from journal import log_signals
 from mt5_data import connect, disconnect, discover_symbols, get_rates
-from journal import log_signals
-from journal import log_signals
 from signals import compute_signal
+
+
+def label(sig):
+    if not sig.get("tradeable", False):
+        return "[CONTEXT ONLY - do not trade]"
+    return "[TRADEABLE]"
 
 
 def main():
@@ -36,8 +41,7 @@ def main():
             sig["macro_reasons"] = m_reasons
             results.append(sig)
     disconnect()
-    n_logged = log_signals(results)
-    print(f"\n(logged {n_logged} signal(s) to data/signals.csv)")
+
     n_logged = log_signals(results)
     print(f"\n(logged {n_logged} signal(s) to data/signals.csv)")
 
@@ -45,7 +49,7 @@ def main():
     print("SIGNALS")
     print("=" * 78)
     for s in results:
-        print(f"\n--- {s['instrument']} ({s['symbol']}) ---")
+        print(f"\n--- {s['instrument']} ({s['symbol']})  {label(s)} ---")
         if "direction" not in s:
             print(f"  {s['action']}")
             print(f"  Entry (ref): {s['entry']}  D1={s['d1_score']:+d}  "
@@ -54,8 +58,10 @@ def main():
         print(f"  Direction : {s['direction']}  (D1 {s['bias']} score {s['d1_score']:+d})")
         print(f"  Entry     : {s['entry']}")
         print(f"  SL        : {s['stop_loss']}   risk = {s['risk']}")
-        print(f"  TP1/2/3   : {s['tp1']} / {s['tp2']} / {s['tp3']}")
-        print(f"  Trail     : breakeven at {s['trail_start']}, distance {s['trail_distance']}")
+        print(f"  TP1/2/3   : {s['tp1']} / {s['tp2']} / {s['tp3']}  "
+              f"(TP3 = {s['tp_multiple']}R)")
+        print(f"  Trail     : breakeven at {s['trail_start']}, "
+              f"distance {s['trail_distance']}")
         print(f"  ATR M5/D1 : {s['m5_atr']} / {s['d1_atr']}")
         print(f"  Macro     : {s['macro_score']:+d}")
         for r in s.get("macro_reasons", []):
