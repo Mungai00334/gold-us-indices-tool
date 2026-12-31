@@ -1,4 +1,4 @@
-﻿"""Download OHLCV data from Yahoo Finance."""
+﻿"""Download OHLCV data from Yahoo Finance with data hygiene."""
 
 import pandas as pd
 import yfinance as yf
@@ -24,14 +24,23 @@ def download(
     if df is None or df.empty:
         return pd.DataFrame()
 
-    # Newer yfinance returns MultiIndex columns like ('Close', 'GC=F')
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
 
-    # Drop incomplete rows (weekends, holidays, first partial bars)
     df = df.dropna(how="any")
 
-    # Ensure timezone-naive DatetimeIndex (avoids tz issues later)
+    # --- Data hygiene: drop impossible OHLC rows ---
+    before = len(df)
+    df = df[
+        (df["Low"]   > 0)
+        & (df["High"]  > 0)
+        & (df["Close"] > 0)
+        & (df["High"]  >= df["Low"])
+    ]
+    dropped = before - len(df)
+    if dropped:
+        print(f"    (dropped {dropped} bad rows)", end=" ")
+
     df.index = pd.to_datetime(df.index)
     if df.index.tz is not None:
         df.index = df.index.tz_localize(None)
