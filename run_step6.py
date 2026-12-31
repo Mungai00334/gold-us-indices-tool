@@ -7,6 +7,8 @@ from config import (
 )
 from fundamentals import get_macro, macro_score
 from mt5_data import connect, disconnect, discover_symbols, get_rates
+from journal import log_signals
+from journal import log_signals
 from signals import compute_signal
 
 
@@ -34,6 +36,10 @@ def main():
             sig["macro_reasons"] = m_reasons
             results.append(sig)
     disconnect()
+    n_logged = log_signals(results)
+    print(f"\n(logged {n_logged} signal(s) to data/signals.csv)")
+    n_logged = log_signals(results)
+    print(f"\n(logged {n_logged} signal(s) to data/signals.csv)")
 
     print("\n" + "=" * 78)
     print("SIGNALS")
