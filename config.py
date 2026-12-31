@@ -1,9 +1,11 @@
-﻿SYMBOLS = {
-    "Gold":   "GC=F",
-    "US30":   "YM=F",    # Dow futures
-    "US100":  "NQ=F",    # Nasdaq-100 futures
-    "Nasdaq": "NQ=F",    # (dup, or use ^IXIC if it works)
+﻿"""Central configuration for the market analysis tool."""
+
+SYMBOLS = {
+    "Gold":   "GC=F",    # COMEX gold futures
+    "US30":   "^DJI",    # Dow Jones Industrial Average
+    "US100":  "^NDX",    # Nasdaq-100
+    "Nasdaq": "^IXIC",   # Nasdaq Composite
 }
 
-DEFAULT_PERIOD   = "6mo"
+DEFAULT_PERIOD   = "1y"
 DEFAULT_INTERVAL = "1d"
